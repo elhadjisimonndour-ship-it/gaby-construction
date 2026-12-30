@@ -116,7 +116,30 @@ document.getElementById("year").textContent=new Date().getFullYear();
 const toggle=document.getElementById("menuToggle"),nav=document.getElementById("navlinks");
 toggle.addEventListener("click",()=>{const open=nav.classList.toggle("open");toggle.setAttribute("aria-expanded",String(open));toggle.textContent=open?"✕":"☰";document.body.classList.toggle("menu-open",open)});
 nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{nav.classList.remove("open");toggle.setAttribute("aria-expanded","false");toggle.textContent="☰";document.body.classList.remove("menu-open")}));
-document.getElementById("quoteForm").addEventListener("submit",e=>{e.preventDefault();const t=translations[langSelect.value]||translations.fr;const name=document.getElementById("name").value.trim(),location=document.getElementById("location").value.trim(),service=document.getElementById("service").selectedOptions[0].textContent,details=document.getElementById("details").value.trim();const parts=[t.waIntro,t.waName+": "+name];if(location)parts.push(t.waLocation+": "+location);parts.push(t.waService+": "+service);if(details)parts.push(t.waDetails+": "+details);const url="https://wa.me/221777155294?text="+encodeURIComponent(parts.join("\n"));window.open(url,"_blank","noopener,noreferrer")});
+document.getElementById("quoteForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const t=translations[langSelect.value]||translations.fr;
+ const name=document.getElementById("name").value.trim();
+ const location=document.getElementById("location").value.trim();
+ const service=document.getElementById("service").selectedOptions[0].textContent;
+ const details=document.getElementById("details").value.trim();
+ const waWindow=window.open("about:blank","_blank");
+ let reference="",saved=false;
+ try{
+   const response=await [object Promise];
+   const result=await response.json();
+   if(!response.ok||!result.ok)throw new Error(result.error||"Enregistrement impossible");
+   reference=result.reference||"";saved=true;
+ }catch(error){console.error("Gaby request save failed",error);}
+ const parts=[t.waIntro,reference?"Référence site : "+reference:"",t.waName+": "+name];
+ if(location)parts.push(t.waLocation+": "+location);
+ parts.push(t.waService+": "+service);
+ if(details)parts.push(t.waDetails+": "+details);
+ const url="https://wa.me/221777155294?text="+encodeURIComponent(parts.join("\n"));
+ const note=document.querySelector("#quoteForm .form-note");
+ if(note)note.textContent=saved?"Demande enregistrée dans le suivi administratif ("+reference+"). Envoyez le message WhatsApp pour la transmettre.":"L’enregistrement administratif a échoué ; vous pouvez tout de même envoyer votre demande par WhatsApp.";
+ if(waWindow)waWindow.location.href=url;else window.location.href=url;
+});
 const gabyShareButton=document.getElementById("shareSite");
 if(gabyShareButton){gabyShareButton.addEventListener("click",async()=>{const data={title:"GABY CONSTRUCTION",text:"Génie civil, construction et plans de bâtiments.",url:window.location.href};try{if(navigator.share)await navigator.share(data);else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(data.url);gabyShareButton.textContent="Lien copié ✓";}else{window.prompt("Copiez le lien du site :",data.url);}}catch(error){if(error.name!=="AbortError")window.prompt("Copiez le lien du site :",data.url);}});}
 </script>
